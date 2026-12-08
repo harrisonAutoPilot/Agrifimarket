@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Outfit:wght@360;480;580&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('css/agrifi.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/agrifi.css') }}?v={{ filemtime(public_path('css/agrifi.css')) }}">
   <link rel="icon" href="{{ asset('favicon.svg') }}">
 </head>
 <body @class(['page-home' => request()->routeIs('home')])>

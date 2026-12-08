@@ -9,7 +9,7 @@
   <main class="section narrow">
     <p class="kicker">AgrifiMarket statement</p>
     <h1>{{ $trade->code }}</h1>
-    <p>{{ $trade->commodity->name }} · {{ tonnes($trade->quantity) }} at {{ naira($trade->price_per_kg) }}/kg</p>
+    <p>{{ $trade->commodity->name }} · {{ tonnes($trade->quantity) }} at {{ naira(auth()->id() === $trade->buyer_id && ! auth()->user()->isAdmin() && $trade->demand?->published_price_per_kg !== null ? $trade->demand->price_per_kg : $trade->price_per_kg) }}/kg</p>
     <p>Buyer {{ $trade->buyer->deskName() }} · Supplier {{ $trade->supplier->deskName() }}</p>
     <p>Status {{ status_label('trade_statuses', $trade->status) }}</p>
     <div class="table-wrap">

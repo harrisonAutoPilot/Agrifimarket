@@ -13,7 +13,7 @@ class Trade extends Model
         'code', 'supply_listing_id', 'demand_request_id', 'buyer_id', 'supplier_id', 'commodity_id',
         'quantity', 'price_per_kg', 'grade_factor', 'moisture', 'purity', 'grade', 'delivery_mode',
         'delivery_state', 'delivery_city', 'delivery_address', 'logistics_user_id', 'insurer_user_id',
-        'logistics_cost', 'insurance_premium', 'commodity_value', 'commission', 'platform_fee',
+        'logistics_cost', 'insurance_premium', 'commodity_value', 'commission', 'platform_fee', 'desk_margin',
         'buyer_total', 'supplier_net', 'status', 'previous_status', 'quality_notes', 'agreed_at',
     ];
 
@@ -31,6 +31,7 @@ class Trade extends Model
             'insurance_premium' => 'decimal:2',
             'commission' => 'decimal:2',
             'platform_fee' => 'decimal:2',
+            'desk_margin' => 'decimal:2',
         ];
     }
 

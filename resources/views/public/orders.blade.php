@@ -34,7 +34,7 @@
             <strong>{{ $order->commodity->name }}</strong>
             @include('partials.status', ['status' => $order->status])
           </div>
-          <p class="money">{{ naira($order->price_per_kg) }}/kg · {{ tonnes($order->remaining()) }} open</p>
+          <p class="money">{{ naira($order->bookPrice()) }}/kg · {{ tonnes($order->remaining()) }} open</p>
           <p class="meta">{{ $order->city }}, {{ $order->state }} · {{ config('marketplace.delivery_types.'.$order->delivery_type) }}</p>
           <p class="meta">Moisture max {{ $order->moisture_max ?? '—' }}% · purity min {{ $order->purity_min ?? '—' }}% · {{ $order->grade }}</p>
           <p>{{ $order->description }}</p>

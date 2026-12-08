@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Commodity;
 use App\Models\DemandRequest;
+use App\Models\User;
 use App\Services\MatchingService;
+use App\Services\NotificationService;
 use App\Services\TradeService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -50,7 +52,7 @@ class DemandController extends Controller
                 'grade' => 'FAQ',
                 'moisture_max' => 13,
                 'purity_min' => 98,
-                'status' => 'active',
+                'status' => 'review',
                 'starts_on' => now()->toDateString(),
                 'ends_on' => now()->addDays(14)->toDateString(),
             ]),
@@ -58,19 +60,28 @@ class DemandController extends Controller
         ]);
     }
 
-    public function store(Request $request, MatchingService $matching)
+    public function store(Request $request, NotificationService $notifications)
     {
         abort_unless($request->user()->role === 'buyer', 403);
         $order = DemandRequest::create([
             ...$this->validated($request),
+            'status' => 'review',
+            'published_price_per_kg' => null,
             'code' => 'TMP',
             'user_id' => $request->user()->id,
             'quantity_filled' => 0,
         ]);
         $order->update(['code' => 'DEM-'.str_pad((string) $order->id, 5, '0', STR_PAD_LEFT)]);
-        $matching->refreshDemand($order);
+        $order->load('commodity');
 
-        return redirect()->route('demands.index')->with('status', $order->code.' is open for suppliers.');
+        $notifications->sendMany(
+            User::query()->where('role', 'admin')->get(),
+            'Buy order to publish',
+            $request->user()->deskName().' posted '.$order->code.' for '.$order->commodity->name.' at '.naira($order->price_per_kg).'/kg. Set the book price, then publish it.',
+            route('admin.home')
+        );
+
+        return redirect()->route('demands.index')->with('status', $order->code.' is with the operator. It goes on the book after they set a price.');
     }
 
     public function edit(DemandRequest $demand)
@@ -86,8 +97,16 @@ class DemandController extends Controller
     public function update(Request $request, DemandRequest $demand, MatchingService $matching)
     {
         $this->owns($request, $demand);
-        abort_unless(in_array($demand->status, ['draft', 'active', 'paused'], true), 422);
-        $demand->update($this->validated($request));
+        abort_unless(in_array($demand->status, ['draft', 'review', 'active', 'paused'], true), 422);
+        $data = $this->validated($request);
+        $priceChanged = round((float) $data['price_per_kg'], 2) !== round((float) $demand->price_per_kg, 2);
+        if ($demand->status !== 'active' || $priceChanged) {
+            $data['status'] = 'review';
+            $data['published_price_per_kg'] = null;
+        } else {
+            $data['status'] = $demand->status;
+        }
+        $demand->update($data);
         $matching->refreshDemand($demand->fresh());
 
         return redirect()->route('demands.index')->with('status', $demand->code.' updated.');
@@ -96,7 +115,8 @@ class DemandController extends Controller
     public function status(Request $request, DemandRequest $demand, MatchingService $matching)
     {
         $this->owns($request, $demand);
-        $status = $request->validate(['status' => ['required', Rule::in(['active', 'paused', 'withdrawn'])]])['status'];
+        $allowed = $demand->status === 'review' ? ['withdrawn'] : ['paused', 'withdrawn'];
+        $status = $request->validate(['status' => ['required', Rule::in($allowed)]])['status'];
         $demand->update(['status' => $status]);
         $matching->refreshDemand($demand->fresh());
 
@@ -147,7 +167,6 @@ class DemandController extends Controller
             'city' => ['required', 'string', 'max:80'],
             'address' => ['nullable', 'string', 'max:200'],
             'payment_days' => ['required', 'integer', 'min:1', 'max:60'],
-            'status' => ['required', Rule::in(['draft', 'active'])],
             'description' => ['nullable', 'string', 'max:2000'],
             'starts_on' => ['required', 'date'],
             'ends_on' => ['required', 'date', 'after_or_equal:starts_on'],

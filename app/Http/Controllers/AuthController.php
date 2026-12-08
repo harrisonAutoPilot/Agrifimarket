@@ -31,6 +31,10 @@ class AuthController extends Controller
         $request->session()->regenerate();
         $user = $request->user();
 
+        if ($user->role === 'buyer') {
+            return redirect()->intended(route('dashboard'));
+        }
+
         if (! $user->isApproved()) {
             return redirect()->route('onboarding');
         }

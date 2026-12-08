@@ -37,7 +37,7 @@
                 <div class="order-copy">
                   <div class="split">
                     <strong>{{ $order->commodity->name }}</strong>
-                    <span class="order-price">{{ naira($order->price_per_kg, 0) }}/kg</span>
+                    <span class="order-price">{{ naira($order->bookPrice(), 0) }}/kg</span>
                   </div>
                   <p class="meta">{{ tonnes($order->remaining()) }} still open · {{ $order->state }}</p>
                   <p class="meta">Moisture max {{ $order->moisture_max }}% · {{ $order->buyer->deskName() }}</p>
@@ -60,6 +60,55 @@
   </section>
 
   <section class="section home-figures">
+      <div class="stats-art">
+      <svg class="desk-truck" viewBox="0 0 360 190" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M28 96c22-36 62-50 102-42 28 6 52 24 66 42"/>
+          <path d="M16 96h176v36H16z"/>
+          <path d="M52 96v36M100 96v36M148 96v36"/>
+          <circle cx="64" cy="148" r="20"/>
+          <circle cx="64" cy="148" r="7"/>
+          <circle cx="142" cy="148" r="20"/>
+          <circle cx="142" cy="148" r="7"/>
+          <path d="M192 116h24"/>
+          <path d="M216 118c18-34 58-34 70 0"/>
+          <circle cx="248" cy="142" r="26"/>
+          <circle cx="248" cy="142" r="9"/>
+          <path d="M274 116V70h58v46"/>
+          <path d="M286 86h34M304 70v46"/>
+          <path d="M332 116h18l16 26h10"/>
+          <path d="M348 100V62"/>
+          <path d="M340 62h16"/>
+          <circle cx="334" cy="152" r="16"/>
+          <circle cx="334" cy="152" r="5"/>
+          <path d="M274 152h44"/>
+        </g>
+      </svg>
+      <svg class="farmer-load" viewBox="0 0 200 360" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M70 36c0-16 14-26 34-26s34 10 34 26v34c0 12-14 20-34 20s-34-8-34-20z"/>
+          <path d="M86 36c8-8 28-8 36 0"/>
+          <path d="M104 10v26"/>
+          <ellipse cx="104" cy="118" rx="24" ry="26"/>
+          <circle cx="94" cy="114" r="1.7" fill="currentColor" stroke="none"/>
+          <circle cx="114" cy="114" r="1.7" fill="currentColor" stroke="none"/>
+          <path d="M104 124v10"/>
+          <path d="M94 142c6 6 14 6 20 0"/>
+          <path d="M126 112c8 4 12 12 6 18"/>
+          <path d="M124 108c18-22 30-34 22-48"/>
+          <path d="M78 156h52l8 64H70z"/>
+          <path d="M84 176h42M82 194h46"/>
+          <path d="M78 168 52 206"/>
+          <path d="M36 198c10 26 34 36 48 22 8-8 6-20-4-28"/>
+          <path d="M48 214c10 4 22 2 28-6"/>
+          <path d="M70 220 58 312h92l-12-92z"/>
+          <path d="M76 262c20 12 36 10 52-8"/>
+          <path d="M88 312v36M124 312v36"/>
+          <path d="M72 348h32M108 348h32"/>
+        </g>
+      </svg>
+      </div>
+    <div class="stats-card">
     <div class="home-stats">
       <article>
         <b>{{ $commodityCount }}</b>
@@ -77,6 +126,7 @@
         <b>{{ naira($settled, 0) }}</b>
         <span>Commodity value settled</span>
       </article>
+    </div>
     </div>
   </section>
 
@@ -173,6 +223,32 @@
       @endforeach
     </div>
   </section>
+  <div class="home-ground" aria-hidden="true">
+    <svg viewBox="0 0 1100 180">
+      <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M64 102c70-62 190-78 310-46 62 16 118 40 150 46"/>
+        <path d="M40 102h500v46H40z"/>
+        <path d="M110 102v46M210 102v46M310 102v46M410 102v46"/>
+        <path d="M72 124h70M160 140h80M260 124h70M350 140h80"/>
+        <circle cx="150" cy="154" r="22"/>
+        <circle cx="150" cy="154" r="7"/>
+        <circle cx="410" cy="154" r="22"/>
+        <circle cx="410" cy="154" r="7"/>
+        <path d="M540 136h52"/>
+        <path d="M622 116c24-36 76-36 88 0"/>
+        <circle cx="666" cy="138" r="38"/>
+        <circle cx="666" cy="138" r="13"/>
+        <path d="M666 100v76M628 138h76"/>
+        <path d="M710 114V58h150v56"/>
+        <path d="M728 78h114M786 58v56"/>
+        <path d="M860 114h46l40 26h36"/>
+        <path d="M900 114V70M888 70h24"/>
+        <circle cx="956" cy="156" r="20"/>
+        <circle cx="956" cy="156" r="6"/>
+        <path d="M706 152h228"/>
+      </g>
+    </svg>
+  </div>
   <script>
     (function () {
       var root = document.querySelector('[data-order-stage]');

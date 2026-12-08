@@ -3,12 +3,12 @@
 @section('content')
   <p class="kicker">{{ $order->buyer->deskName() }}</p>
   <h1>Fill {{ $order->commodity->name }}</h1>
-  <p>{{ tonnes($order->remaining()) }} still open at {{ naira($order->price_per_kg) }}/kg in {{ $order->city }}, {{ $order->state }}.</p>
+  <p>{{ tonnes($order->remaining()) }} still open at {{ naira($order->bookPrice()) }}/kg in {{ $order->city }}, {{ $order->state }}.</p>
   <p class="meta">{{ $order->description }}</p>
   <form class="form-grid panel" method="POST" action="{{ route('demands.accept.store', $order) }}">
     @csrf
     <label>Tonnes you will supply<input type="number" step="0.01" name="quantity" value="{{ old('quantity', $order->remaining()) }}" required></label>
-    <label>Your price per kg<input type="number" step="0.01" name="price_per_kg" value="{{ old('price_per_kg', $order->price_per_kg) }}" required></label>
+    <label>Your price per kg<input type="number" step="0.01" name="price_per_kg" max="{{ $order->bookPrice() }}" value="{{ old('price_per_kg', $order->bookPrice()) }}" required></label>
     <label>Moisture %<input type="number" step="0.1" name="moisture" value="{{ old('moisture', $order->moisture_max) }}"></label>
     <label>Purity %<input type="number" step="0.1" name="purity" value="{{ old('purity', $order->purity_min) }}"></label>
     <label>Grade

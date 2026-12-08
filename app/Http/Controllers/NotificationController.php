@@ -10,7 +10,10 @@ class NotificationController extends Controller
     {
         $alerts = $request->user()->alerts()->latest()->paginate(20);
 
-        return view('notifications.index', ['alerts' => $alerts]);
+        return view('notifications.index', [
+            'alerts' => $alerts,
+            'unread' => $request->user()->alerts()->whereNull('read_at')->count(),
+        ]);
     }
 
     public function read(Request $request, \App\Models\AppNotification $alert)

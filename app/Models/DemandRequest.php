@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DemandRequest extends Model
 {
     protected $fillable = [
-        'code', 'user_id', 'commodity_id', 'quantity', 'quantity_filled', 'price_per_kg',
+        'code', 'user_id', 'commodity_id', 'quantity', 'quantity_filled', 'price_per_kg', 'published_price_per_kg',
         'moisture_max', 'purity_min', 'grade', 'delivery_type', 'state', 'city', 'address',
         'payment_days', 'status', 'description', 'starts_on', 'ends_on',
     ];
@@ -19,6 +19,7 @@ class DemandRequest extends Model
             'quantity' => 'decimal:2',
             'quantity_filled' => 'decimal:2',
             'price_per_kg' => 'decimal:2',
+            'published_price_per_kg' => 'decimal:2',
             'moisture_max' => 'decimal:2',
             'purity_min' => 'decimal:2',
             'starts_on' => 'date',
@@ -34,6 +35,11 @@ class DemandRequest extends Model
     public function commodity(): BelongsTo
     {
         return $this->belongsTo(Commodity::class);
+    }
+
+    public function bookPrice(): float
+    {
+        return (float) ($this->published_price_per_kg ?? $this->price_per_kg);
     }
 
     public function remaining(): float

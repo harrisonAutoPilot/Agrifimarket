@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,650&family=Outfit:wght@360;480;580&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('css/agrifi.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/agrifi.css') }}?v={{ filemtime(public_path('css/agrifi.css')) }}">
   <link rel="icon" href="{{ asset('favicon.svg') }}">
 </head>
 <body>
@@ -21,7 +21,13 @@
       <p class="who">{{ auth()->user()->deskName() }}<span>{{ role_label(auth()->user()->role) }}</span></p>
       <nav>
         @foreach ($navItems as $item)
-          <a href="{{ route($item[1]) }}" @class(['is-active' => request()->routeIs($item[1]) || request()->routeIs(str($item[1])->before('.') . '.*')])>{{ $item[0] }}</a>
+          @php
+            $parts = explode('.', $item[1]);
+            $family = count($parts) >= 2 && $parts[0] === 'admin'
+                ? $parts[0].'.'.$parts[1].'.*'
+                : (count($parts) > 1 ? $parts[0].'.*' : null);
+          @endphp
+          <a href="{{ route($item[1]) }}" @class(['is-active' => request()->routeIs($item[1]) || ($family && request()->routeIs($family))])>{{ $item[0] }}</a>
         @endforeach
       </nav>
       <form method="POST" action="{{ route('logout') }}">@csrf<button class="text-btn" style="color:#d9e4dc">Sign out</button></form>
@@ -34,9 +40,13 @@
       </header>
       <main>
         @include('partials.flash')
+        @if (auth()->user()->role === 'buyer' && ! auth()->user()->isApproved())
+          <p class="desk-note">This desk is {{ strtolower(status_label('user_statuses', auth()->user()->status)) }}. The book is open while an operator finishes the documents. <a href="{{ route('onboarding') }}">Update documents</a></p>
+        @endif
         @yield('content')
       </main>
     </div>
   </div>
+  @include('admin.partials.publish-toast')
 </body>
 </html>

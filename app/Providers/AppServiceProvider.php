@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\DemandRequest;
 use App\Models\Price;
 use App\Support\Desk;
 use Illuminate\Pagination\Paginator;
@@ -31,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
             $user = auth()->user();
             $view->with('navItems', $user ? Desk::nav($user) : []);
             $view->with('unreadAlerts', $user ? $user->alerts()->whereNull('read_at')->count() : 0);
+            $view->with('publishQueue', $user && $user->isAdmin()
+                ? DemandRequest::query()->with(['buyer', 'commodity'])->where('status', 'review')->latest()->limit(8)->get()
+                : collect());
         });
     }
 }

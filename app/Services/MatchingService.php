@@ -101,12 +101,16 @@ class MatchingService
         $reasons = ['Same commodity'];
         $score = 40;
 
-        $bid = (float) $demand->price_per_kg;
+        $bid = $demand->bookPrice();
         $ask = (float) $supply->price_per_kg;
+
+        if ($demand->published_price_per_kg !== null && $ask > $bid) {
+            return ['score' => 0, 'reasons' => ['Offer is above the price']];
+        }
 
         if ($bid >= $ask) {
             $score += 25;
-            $reasons[] = 'Buyer bid covers the offer';
+            $reasons[] = 'Price covers the offer';
         } else {
             $gap = ($ask - $bid) / max($bid, 1);
             if ($gap <= 0.05) {

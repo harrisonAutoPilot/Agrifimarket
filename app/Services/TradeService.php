@@ -40,6 +40,12 @@ class TradeService
                 ]);
             }
 
+            if ((float) $data['price_per_kg'] > $demand->bookPrice() + 0.001) {
+                throw ValidationException::withMessages([
+                    'price_per_kg' => 'The book is paying '.naira($demand->bookPrice()).'/kg. Offer that amount or less.',
+                ]);
+            }
+
             $supply = SupplyListing::create([
                 'code' => 'TMP',
                 'user_id' => $supplier->id,
@@ -234,8 +240,8 @@ class TradeService
             if ($admin) {
                 $this->wallets->credit(
                     $admin,
-                    round((float) $trade->commission + (float) $trade->platform_fee, 2),
-                    'Commission and fee on '.$trade->code,
+                    round((float) $trade->commission + (float) $trade->platform_fee + (float) $trade->desk_margin, 2),
+                    'Commission, fee, and book margin on '.$trade->code,
                     $reference.'-FEE',
                     $trade
                 );
@@ -305,15 +311,24 @@ class TradeService
 
     public function recompute(Trade $trade): Trade
     {
-        $value = round((float) $trade->quantity * 1000 * (float) $trade->price_per_kg * (float) $trade->grade_factor, 2);
-        $commission = round($value * (float) config('marketplace.commission_rate'), 2);
+        $trade->loadMissing('demand');
+        $grade = (float) $trade->grade_factor;
+        $kilos = (float) $trade->quantity * 1000;
+        $supplierRate = (float) $trade->price_per_kg;
+        $buyerRate = $trade->demand?->published_price_per_kg !== null
+            ? (float) $trade->demand->price_per_kg
+            : $supplierRate;
+        $supplierValue = round($kilos * $supplierRate * $grade, 2);
+        $buyerValue = round($kilos * $buyerRate * $grade, 2);
+        $commission = round($supplierValue * (float) config('marketplace.commission_rate'), 2);
         $fee = (float) config('marketplace.platform_fee');
 
-        $trade->commodity_value = $value;
+        $trade->commodity_value = $buyerValue;
         $trade->commission = $commission;
         $trade->platform_fee = $fee;
-        $trade->buyer_total = round($value + (float) $trade->logistics_cost + (float) $trade->insurance_premium + $fee, 2);
-        $trade->supplier_net = round($value - $commission, 2);
+        $trade->desk_margin = round(max(0, $buyerValue - $supplierValue), 2);
+        $trade->buyer_total = round($buyerValue + (float) $trade->logistics_cost + (float) $trade->insurance_premium + $fee, 2);
+        $trade->supplier_net = round($supplierValue - $commission, 2);
         $trade->save();
 
         if ($trade->invoice && $trade->invoice->status !== 'paid') {

@@ -56,12 +56,15 @@
         </article>
       </div>
       <dl class="trade-facts">
-        <div><dt>Price</dt><dd>{{ naira($trade->price_per_kg) }}/kg</dd></div>
+        <div><dt>Price</dt><dd>{{ naira($user->id === $trade->buyer_id && ! $user->isAdmin() && $trade->demand?->published_price_per_kg !== null ? $trade->demand->price_per_kg : $trade->price_per_kg) }}/kg</dd></div>
         <div><dt>Grade</dt><dd>{{ $trade->grade }}</dd></div>
         <div><dt>Moisture</dt><dd>{{ $trade->moisture ?? '—' }}%</dd></div>
         <div><dt>Purity</dt><dd>{{ $trade->purity ?? '—' }}%</dd></div>
         <div class="wide"><dt>Deliver to</dt><dd>{{ $trade->delivery_address }} · {{ $trade->delivery_city }}, {{ $trade->delivery_state }}</dd></div>
         <div><dt>Supplier net</dt><dd>{{ naira($trade->supplier_net) }}</dd></div>
+        @if ((float) $trade->desk_margin > 0 && $user->isAdmin())
+          <div><dt>Desk margin</dt><dd>{{ naira($trade->desk_margin) }}</dd></div>
+        @endif
         <div><dt>Commission</dt><dd>{{ naira($trade->commission) }}</dd></div>
         <div><dt>Desk fee</dt><dd>{{ naira($trade->platform_fee) }}</dd></div>
         @if ($trade->invoice)

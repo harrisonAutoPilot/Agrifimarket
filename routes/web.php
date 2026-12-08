@@ -108,12 +108,16 @@ Route::middleware(['auth', 'approved'])->group(function () {
 });
 
 Route::middleware(['auth', 'approved', 'role:admin'])->prefix('admin')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/', [AdminController::class, 'home'])->name('admin.home');
     Route::get('/users', [AdminController::class, 'users'])->name('admin.users');
     Route::get('/users/{user}', [AdminController::class, 'showUser'])->name('admin.users.show');
     Route::post('/users/{user}', [AdminController::class, 'updateUser'])->name('admin.users.update');
     Route::post('/users/{user}/credit', [AdminController::class, 'creditUser'])->name('admin.users.credit');
     Route::post('/documents/{document}', [AdminController::class, 'reviewDocument'])->name('admin.documents');
+    Route::get('/orders', [AdminController::class, 'orders'])->name('admin.orders');
+    Route::post('/orders/{demand}/publish', [AdminController::class, 'publishOrder'])->name('admin.orders.publish');
+    Route::post('/orders/{demand}/reject', [AdminController::class, 'rejectOrder'])->name('admin.orders.reject');
     Route::post('/listings/{listing}', [AdminController::class, 'reviewListing'])->name('admin.listings');
     Route::post('/trucks/{truck}', [AdminController::class, 'reviewTruck'])->name('admin.trucks');
     Route::post('/credit/{application}', [AdminController::class, 'approveCredit'])->name('admin.credit');

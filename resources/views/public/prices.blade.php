@@ -1,7 +1,7 @@
-@extends('layouts.public')
+@extends(auth()->check() ? 'layouts.app' : 'layouts.public')
 @section('title', 'Official prices')
 @section('content')
-  <section class="section">
+  <section @class(['section' => auth()->guest(), 'desk-page' => auth()->check()])>
     <div class="page-head">
       <div>
         <p class="kicker">Official price book</p>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CollectionCenter;
 use App\Models\Commodity;
 use App\Models\DealerListing;
+use App\Models\DemandRequest;
 use App\Models\Dispute;
 use App\Models\Document;
 use App\Models\InputApplication;
@@ -14,15 +15,28 @@ use App\Models\Price;
 use App\Models\Trade;
 use App\Models\Truck;
 use App\Models\User;
+use App\Services\MatchingService;
 use App\Services\NotificationService;
 use App\Services\TradeService;
 use App\Services\WalletService;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminController extends Controller
 {
+    public function dashboard()
+    {
+        return view('admin.dashboard', [
+            'orderCount' => DemandRequest::query()->where('status', 'review')->count(),
+            'orders' => DemandRequest::query()->with(['buyer', 'commodity'])->where('status', 'review')->latest()->limit(5)->get(),
+            'moving' => Trade::query()->whereNot('status', 'closed')->count(),
+            'margin' => (float) Trade::query()->sum('desk_margin'),
+            'trades' => Trade::query()->with(['commodity', 'buyer'])->latest()->limit(5)->get(),
+        ]);
+    }
+
     public function home()
     {
         return view('admin.home', [
@@ -32,7 +46,80 @@ class AdminController extends Controller
             'pendingTrucks' => Truck::query()->with('owner')->where('status', 'pending')->latest()->get(),
             'openDisputes' => Dispute::query()->with(['trade', 'raiser'])->where('status', 'open')->latest()->get(),
             'creditQueue' => InputApplication::query()->with(['farmer', 'bundle'])->where('status', 'submitted')->latest()->get(),
+            'orderQueue' => DemandRequest::query()->with(['buyer', 'commodity'])->where('status', 'review')->latest()->get(),
         ]);
+    }
+
+    public function orders(Request $request)
+    {
+        $states = config('marketplace.operator_order_states');
+        $selected = $request->string('status')->toString();
+        if (! array_key_exists($selected, $states)) {
+            $selected = 'all';
+        }
+
+        $counts = DemandRequest::query()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $orders = DemandRequest::query()
+            ->with(['buyer', 'commodity'])
+            ->when($selected !== 'all', fn ($query) => $query->where('status', $selected))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.orders', [
+            'orders' => $orders,
+            'states' => $states,
+            'counts' => $counts,
+            'selected' => $selected,
+            'total' => (int) $counts->sum(),
+        ]);
+    }
+
+    public function publishOrder(Request $request, DemandRequest $demand, MatchingService $matching, NotificationService $notifications)
+    {
+        abort_unless($demand->status === 'review', 422);
+        $price = (float) $request->validate([
+            'published_price_per_kg' => ['required', 'numeric', 'min:1'],
+        ])['published_price_per_kg'];
+
+        if ($price > (float) $demand->price_per_kg + 0.001) {
+            throw ValidationException::withMessages([
+                'published_price_per_kg' => 'Keep the book price at or under the buyer bid of '.naira($demand->price_per_kg).'/kg.',
+            ]);
+        }
+
+        $demand->update([
+            'published_price_per_kg' => $price,
+            'status' => 'active',
+        ]);
+        $matching->refreshDemand($demand->fresh());
+        $demand->load('commodity');
+        $notifications->send(
+            $demand->buyer,
+            'Order on the book',
+            $demand->code.' for '.$demand->commodity->name.' is on the book. You pay '.naira($demand->price_per_kg).'/kg.',
+            route('demands.index')
+        );
+
+        return back()->with('status', $demand->code.' is on the book at '.naira($price).'/kg.');
+    }
+
+    public function rejectOrder(DemandRequest $demand, NotificationService $notifications)
+    {
+        abort_unless($demand->status === 'review', 422);
+        $demand->update(['status' => 'rejected']);
+        $notifications->send(
+            $demand->buyer,
+            'Order not published',
+            $demand->code.' was sent back by the operator.',
+            route('demands.index')
+        );
+
+        return back()->with('status', $demand->code.' was sent back.');
     }
 
     public function users(Request $request)

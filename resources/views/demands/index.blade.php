@@ -18,7 +18,7 @@
             <td>{{ $order->city }}, {{ $order->state }}</td>
             <td>@include('partials.status', ['status' => $order->status])</td>
             <td>
-              @if (in_array($order->status, ['draft', 'active', 'paused']))
+              @if (in_array($order->status, ['draft', 'review', 'active', 'paused']))
                 <a href="{{ route('demands.edit', $order) }}">Edit</a>
                 <form method="POST" action="{{ route('demands.status', $order) }}" style="display:inline">@csrf
                   <input type="hidden" name="status" value="withdrawn"><button class="text-btn">Withdraw</button>

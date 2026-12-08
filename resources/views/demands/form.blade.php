@@ -2,6 +2,9 @@
 @section('title', $order->exists ? 'Edit order' : 'Post order')
 @section('content')
   <h1>{{ $order->exists ? 'Edit '.$order->code : 'Post a buy order' }}</h1>
+  @if (! $order->exists || $order->status !== 'active')
+    <p class="meta">The operator reviews this before it is published. You pay the bid on this form.</p>
+  @endif
   <form class="form-grid panel" method="POST" action="{{ $order->exists ? route('demands.update', $order) : route('demands.store') }}">
     @csrf
     @if ($order->exists) @method('PUT') @endif
@@ -42,13 +45,7 @@
     <label class="wide">Address<input name="address" value="{{ old('address', $order->address) }}"></label>
     <label>Opens<input type="date" name="starts_on" value="{{ old('starts_on', optional($order->starts_on)->toDateString()) }}" required></label>
     <label>Closes<input type="date" name="ends_on" value="{{ old('ends_on', optional($order->ends_on)->toDateString()) }}" required></label>
-    <label>Visibility
-      <select name="status">
-        <option value="active" @selected(old('status', $order->status) === 'active')>Active</option>
-        <option value="draft" @selected(old('status', $order->status) === 'draft')>Draft</option>
-      </select>
-    </label>
     <label class="wide">Specification<textarea name="description">{{ old('description', $order->description) }}</textarea></label>
-    <div class="wide"><button class="btn">Save order</button></div>
+    <div class="wide"><button class="btn">{{ ! $order->exists || $order->status !== 'active' ? 'Send to the operator' : 'Save order' }}</button></div>
   </form>
 @endsection

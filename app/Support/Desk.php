@@ -9,7 +9,8 @@ class Desk
     public static function nav(User $user): array
     {
         $items = [
-            ['Overview', 'dashboard', ['farmer', 'aggregator', 'buyer', 'dealer', 'logistics', 'insurer']],
+            ['Dashboard', 'dashboard', ['buyer']],
+            ['Overview', 'dashboard', ['farmer', 'aggregator', 'dealer', 'logistics', 'insurer']],
             ['My supply', 'supplies.index', ['farmer', 'aggregator']],
             ['Orders to fill', 'demands.board', ['farmer', 'aggregator']],
             ['My buy orders', 'demands.index', ['buyer']],
@@ -29,7 +30,9 @@ class Desk
 
         if ($user->isAdmin()) {
             return [
+                ['Dashboard', 'admin.dashboard', []],
                 ['Queue', 'admin.home', []],
+                ['Buy orders', 'admin.orders', []],
                 ['Members', 'admin.users', []],
                 ['Official prices', 'admin.prices', []],
                 ['Trades', 'admin.trades', []],

@@ -16,7 +16,7 @@ class EnsureApproved
             abort(403, 'This AgrifiMarket desk is suspended. Write to '.config('marketplace.contact_email').'.');
         }
 
-        if ($user && ! $user->isApproved()) {
+        if ($user && ! $user->isApproved() && $user->role !== 'buyer') {
             return redirect()
                 ->route('onboarding')
                 ->with('status', 'Your desk opens after an operator approves your documents.');

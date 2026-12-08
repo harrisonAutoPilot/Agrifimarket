@@ -39,6 +39,10 @@ class DashboardController extends Controller
             })
             ->count();
 
+        if ($user->role === 'buyer') {
+            return view('dashboard.buyer', $this->buyerDesk($user, $matches));
+        }
+
         return view('dashboard.home', [
             'trades' => $trades,
             'prices' => Price::query()->with(['commodity', 'market'])->latest('recorded_on')->limit(5)->get(),
@@ -47,5 +51,52 @@ class DashboardController extends Controller
             'activeDemands' => DemandRequest::query()->where('status', 'active')->count(),
             'myDemands' => DemandRequest::query()->where('user_id', $user->id)->where('status', 'active')->count(),
         ]);
+    }
+
+    private function buyerDesk($user, int $matches): array
+    {
+        $openOrders = DemandRequest::query()
+            ->with('commodity')
+            ->where('user_id', $user->id)
+            ->where('status', 'active')
+            ->latest()
+            ->get();
+
+        $withOperator = DemandRequest::query()
+            ->with('commodity')
+            ->where('user_id', $user->id)
+            ->where('status', 'review')
+            ->latest()
+            ->get();
+
+        $commodityIds = DemandRequest::query()
+            ->where('user_id', $user->id)
+            ->distinct()
+            ->pluck('commodity_id');
+
+        $attention = Trade::query()
+            ->with(['commodity', 'supplier'])
+            ->where('buyer_id', $user->id)
+            ->whereIn('status', ['trade_agreed', 'delivered', 'quality_verified', 'payment_settled', 'disputed'])
+            ->latest()
+            ->limit(5)
+            ->get();
+
+        return [
+            'openOrders' => $openOrders->take(5),
+            'withOperator' => $withOperator,
+            'openCount' => $openOrders->count(),
+            'openTonnes' => $openOrders->sum(fn (DemandRequest $order) => $order->remaining()),
+            'matches' => $matches,
+            'moving' => Trade::query()->where('buyer_id', $user->id)->whereNot('status', 'closed')->count(),
+            'attention' => $attention,
+            'prices' => Price::query()
+                ->with(['commodity', 'market'])
+                ->when($commodityIds->isNotEmpty(), fn ($q) => $q->whereIn('commodity_id', $commodityIds))
+                ->latest('recorded_on')
+                ->latest('id')
+                ->limit(4)
+                ->get(),
+        ];
     }
 }

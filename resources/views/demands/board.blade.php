@@ -25,7 +25,7 @@
     @foreach ($orders as $order)
       <article class="order-card">
         <strong>{{ $order->code }} · {{ $order->commodity->name }}</strong>
-        <p>{{ tonnes($order->remaining()) }} at {{ naira($order->price_per_kg) }}/kg</p>
+        <p>{{ tonnes($order->remaining()) }} at {{ naira($order->bookPrice()) }}/kg</p>
         <p class="meta">{{ $order->city }}, {{ $order->state }} · {{ $order->buyer->deskName() }}</p>
         <a class="btn small" href="{{ route('demands.accept', $order) }}">Accept</a>
       </article>

@@ -53,7 +53,7 @@ class TradeController extends Controller
     public function statement(Trade $trade)
     {
         $this->visible($trade);
-        $trade->load(['commodity', 'buyer', 'supplier', 'haulier', 'insurer', 'events.user', 'invoice']);
+        $trade->load(['commodity', 'buyer', 'supplier', 'haulier', 'insurer', 'demand', 'events.user', 'invoice']);
 
         return view('trades.statement', ['trade' => $trade]);
     }

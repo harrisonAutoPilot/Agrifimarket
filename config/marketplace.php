@@ -42,6 +42,7 @@ return [
 
     'listing_statuses' => [
         'draft' => 'Draft',
+        'review' => 'With the operator',
         'active' => 'Active',
         'paused' => 'Paused',
         'matched' => 'Matched',
@@ -49,6 +50,18 @@ return [
         'expired' => 'Expired',
         'withdrawn' => 'Withdrawn',
         'rejected' => 'Rejected',
+    ],
+
+    'operator_order_states' => [
+        'review' => 'Awaiting publishing',
+        'active' => 'Published',
+        'paused' => 'Paused',
+        'matched' => 'Matched',
+        'sold' => 'Filled',
+        'rejected' => 'Sent back',
+        'withdrawn' => 'Withdrawn',
+        'draft' => 'Draft',
+        'expired' => 'Expired',
     ],
 
     'trade_statuses' => [
