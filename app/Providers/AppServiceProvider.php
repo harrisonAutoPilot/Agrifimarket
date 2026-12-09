@@ -35,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
             $view->with('publishQueue', $user && $user->isAdmin()
                 ? DemandRequest::query()->with(['buyer', 'commodity'])->where('status', 'review')->latest()->limit(8)->get()
                 : collect());
+            $view->with('fillQueue', $user && $user->role === 'aggregator'
+                ? DemandRequest::query()->with(['buyer', 'commodity'])->where('status', 'active')->latest()->limit(8)->get()
+                : collect());
         });
     }
 }

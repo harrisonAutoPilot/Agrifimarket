@@ -48,5 +48,6 @@
     </div>
   </div>
   @include('admin.partials.publish-toast')
+  @include('partials.fill-toast')
 </body>
 </html>

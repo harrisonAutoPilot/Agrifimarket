@@ -149,8 +149,12 @@ class DemandController extends Controller
         ]);
 
         $trade = $trades->acceptDemand($request->user(), $demand, $data);
+        $left = $demand->fresh()->remaining();
+        $note = $left > 0.001
+            ? tonnes($data['quantity']).' is on '.$trade->code.'. '.tonnes($left).' stays open for another desk.'
+            : 'The whole lot is on '.$trade->code.'.';
 
-        return redirect()->route('trades.show', $trade)->with('status', 'Order accepted. '.$trade->code.' is now a trade.');
+        return redirect()->route('trades.show', $trade)->with('status', $note);
     }
 
     private function validated(Request $request): array

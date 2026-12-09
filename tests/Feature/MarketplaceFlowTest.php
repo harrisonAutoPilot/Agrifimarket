@@ -204,4 +204,96 @@ class MarketplaceFlowTest extends TestCase
             ->assertSee($published->code)
             ->assertDontSee($waiting->code);
     }
+
+    public function test_an_aggregator_can_fill_part_of_an_order_and_leave_the_rest_open(): void
+    {
+        $this->seed();
+
+        $buyer = User::query()->where('email', 'ibrahim.bello@agrifimarket.test')->firstOrFail();
+        $admin = User::query()->where('email', 'ada.okonkwo@agrifimarket.test')->firstOrFail();
+        $aggregator = User::query()->where('email', 'amina.yusuf@agrifimarket.test')->firstOrFail();
+        $farmer = User::query()->where('email', 'chinedu.okafor@agrifimarket.test')->firstOrFail();
+        $commodity = Commodity::query()->where('name', 'White maize')->firstOrFail();
+
+        $this->actingAs($buyer)->post(route('demands.store'), [
+            'commodity_id' => $commodity->id,
+            'quantity' => 10,
+            'price_per_kg' => 400,
+            'moisture_max' => 13,
+            'purity_min' => 97,
+            'grade' => 'FAQ',
+            'delivery_type' => 'pickup',
+            'state' => 'Kano',
+            'city' => 'Kano',
+            'payment_days' => 7,
+            'description' => 'Split lot for two desks',
+            'starts_on' => now()->toDateString(),
+            'ends_on' => now()->addDays(14)->toDateString(),
+        ])->assertRedirect();
+
+        $order = DemandRequest::query()->where('description', 'Split lot for two desks')->firstOrFail();
+        $this->actingAs($admin)->post(route('admin.orders.publish', $order), [
+            'published_price_per_kg' => 360,
+        ])->assertRedirect();
+
+        $this->actingAs($aggregator)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Open to fill')
+            ->assertSee('Still open')
+            ->assertSee($order->code);
+
+        $this->actingAs($aggregator)->get(route('demands.board'))
+            ->assertOk()
+            ->assertSee('View details')
+            ->assertSee('Tonnes you can deliver')
+            ->assertSee('stays open for another desk');
+
+        $this->actingAs($buyer)->get(route('dashboard'))->assertDontSee('Still open');
+
+        $offer = [
+            'price_per_kg' => 360,
+            'moisture' => 12,
+            'purity' => 98,
+            'grade' => 'FAQ',
+            'delivery_mode' => 'platform',
+            'state' => 'Kaduna',
+            'city' => 'Giwa',
+        ];
+
+        $this->actingAs($aggregator)->post(route('demands.accept.store', $order), [
+            ...$offer,
+            'quantity' => 12,
+        ])->assertSessionHasErrors('quantity');
+
+        $this->actingAs($aggregator)->post(route('demands.accept.store', $order), [
+            ...$offer,
+            'quantity' => 4,
+        ])->assertRedirect()->assertSessionHas('status');
+
+        $order->refresh();
+        $this->assertSame('active', $order->status);
+        $this->assertEquals(4, (float) $order->quantity_filled);
+        $this->assertEquals(6, $order->remaining());
+
+        $this->actingAs($aggregator)->get(route('demands.board'))
+            ->assertOk()
+            ->assertSee($order->code);
+
+        $this->actingAs($farmer)->post(route('demands.accept.store', $order), [
+            'quantity' => 6,
+            'price_per_kg' => 360,
+            'moisture' => 12,
+            'purity' => 98,
+            'grade' => 'FAQ',
+            'delivery_mode' => 'self',
+            'state' => 'Kano',
+            'city' => 'Kano',
+        ])->assertRedirect();
+
+        $order->refresh();
+        $this->assertSame('matched', $order->status);
+        $this->assertEquals(10, (float) $order->quantity_filled);
+        $this->assertSame(2, Trade::query()->where('demand_request_id', $order->id)->count());
+        $this->actingAs($aggregator)->get(route('demands.board'))->assertDontSee($order->code);
+    }
 }

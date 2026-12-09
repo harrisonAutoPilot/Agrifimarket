@@ -43,6 +43,10 @@ class DashboardController extends Controller
             return view('dashboard.buyer', $this->buyerDesk($user, $matches));
         }
 
+        if ($user->role === 'aggregator') {
+            return view('dashboard.aggregator', $this->aggregatorDesk($user, $matches, $trades));
+        }
+
         return view('dashboard.home', [
             'trades' => $trades,
             'prices' => Price::query()->with(['commodity', 'market'])->latest('recorded_on')->limit(5)->get(),
@@ -51,6 +55,25 @@ class DashboardController extends Controller
             'activeDemands' => DemandRequest::query()->where('status', 'active')->count(),
             'myDemands' => DemandRequest::query()->where('user_id', $user->id)->where('status', 'active')->count(),
         ]);
+    }
+
+    private function aggregatorDesk($user, int $matches, $trades): array
+    {
+        $openOrders = DemandRequest::query()
+            ->with(['commodity', 'buyer'])
+            ->where('status', 'active')
+            ->latest()
+            ->get();
+
+        return [
+            'trades' => $trades,
+            'matches' => $matches,
+            'openOrders' => $openOrders->take(5),
+            'openCount' => $openOrders->count(),
+            'openTonnes' => $openOrders->sum(fn (DemandRequest $order) => $order->remaining()),
+            'moving' => Trade::query()->where('supplier_id', $user->id)->whereNot('status', 'closed')->count(),
+            'supplies' => SupplyListing::query()->where('user_id', $user->id)->where('status', 'active')->count(),
+        ];
     }
 
     private function buyerDesk($user, int $matches): array

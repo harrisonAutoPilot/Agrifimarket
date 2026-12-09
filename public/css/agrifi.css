@@ -462,6 +462,20 @@ aside nav a.is-active, aside nav a:hover { background: rgba(255,255,255,0.08); c
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
+.order-toast.fill-toast { background: #1f7a45; color: #f4fbf6; border-color: #18663a; }
+.order-toast.fill-toast::after { background: #1f7a45; border-color: #18663a; }
+.order-toast.fill-toast .kicker { color: #d7f3c4; }
+.order-toast.fill-toast strong, .order-toast.fill-toast .order-toast-bid { color: #fff; }
+.order-toast.fill-toast .order-toast-meta { color: #e7f6ec; }
+.order-toast.fill-toast .btn { background: #f4fbf6; color: #1f4d3a; }
+.order-toast.fill-toast .order-toast-close { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+.fill-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+.fill-card {
+  background: #fff; border: 1px solid rgba(31, 77, 58, 0.08); border-radius: 18px;
+  padding: 0.9rem 0.95rem 0.85rem; display: grid; gap: 0.55rem; align-content: start;
+}
+.fill-card .queue-card-figure b { color: #1f7a45; }
+.fill-offer { margin-top: 1rem; }
 .queue-reject { font-weight: 580; }
 .queue-orders { background: #f8ece7; }
 .queue-orders .queue-mark { background: #8d3f2c; }
@@ -682,7 +696,7 @@ hr.line { border: 0; border-top: 1px solid var(--line); margin: 1.2rem 0; }
   .trade-figures article:nth-child(4) { box-shadow: none; }
   .trade-file { grid-template-columns: 1fr; }
   .shell { grid-template-columns: 1fr; }
-  aside { display: none; }
+  aside:not(.order-toast) { display: none; }
   .nav-toggle:checked ~ .shell aside { display: flex; }
   .burger { display: inline-flex; margin-right: auto; }
   .site-nav { display: none; }

@@ -3,11 +3,14 @@
 @section('content')
   <p class="kicker">{{ $order->buyer->deskName() }}</p>
   <h1>Fill {{ $order->commodity->name }}</h1>
-  <p>{{ tonnes($order->remaining()) }} still open at {{ naira($order->bookPrice()) }}/kg in {{ $order->city }}, {{ $order->state }}.</p>
-  <p class="meta">{{ $order->description }}</p>
+  <p>{{ tonnes($order->remaining()) }} still open of {{ tonnes($order->quantity) }} at {{ naira($order->bookPrice()) }}/kg in {{ $order->city }}, {{ $order->state }}.</p>
+  <p class="meta">Take the whole lot, or only the tonnes you have. What is left stays open for another desk.</p>
+  @if ($order->description)
+    <p>{{ $order->description }}</p>
+  @endif
   <form class="form-grid panel" method="POST" action="{{ route('demands.accept.store', $order) }}">
     @csrf
-    <label>Tonnes you will supply<input type="number" step="0.01" name="quantity" value="{{ old('quantity', $order->remaining()) }}" required></label>
+    <label>Tonnes you can deliver<input type="number" step="0.01" min="0.1" max="{{ $order->remaining() }}" name="quantity" value="{{ old('quantity', $order->remaining()) }}" required></label>
     <label>Your price per kg<input type="number" step="0.01" name="price_per_kg" max="{{ $order->bookPrice() }}" value="{{ old('price_per_kg', $order->bookPrice()) }}" required></label>
     <label>Moisture %<input type="number" step="0.1" name="moisture" value="{{ old('moisture', $order->moisture_max) }}"></label>
     <label>Purity %<input type="number" step="0.1" name="purity" value="{{ old('purity', $order->purity_min) }}"></label>

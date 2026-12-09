@@ -9,8 +9,8 @@ class Desk
     public static function nav(User $user): array
     {
         $items = [
-            ['Dashboard', 'dashboard', ['buyer']],
-            ['Overview', 'dashboard', ['farmer', 'aggregator', 'dealer', 'logistics', 'insurer']],
+            ['Dashboard', 'dashboard', ['buyer', 'aggregator']],
+            ['Overview', 'dashboard', ['farmer', 'dealer', 'logistics', 'insurer']],
             ['My supply', 'supplies.index', ['farmer', 'aggregator']],
             ['Orders to fill', 'demands.board', ['farmer', 'aggregator']],
             ['My buy orders', 'demands.index', ['buyer']],
