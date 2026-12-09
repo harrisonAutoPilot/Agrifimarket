@@ -66,7 +66,7 @@
             @if ($order->description)
               <p class="queue-note">{{ $order->description }}</p>
             @endif
-            <form class="stack fill-offer" method="POST" action="{{ route('demands.accept.store', $order) }}">
+            <form class="stack fill-offer fill-commit" method="POST" action="{{ route('demands.accept.store', $order) }}" data-crop="{{ $order->commodity->name }}" data-open="{{ $order->remaining() }}">
               @csrf
               <label>Tonnes you can deliver
                 <input class="fill-qty" type="number" step="0.01" min="0.1" max="{{ $order->remaining() }}" name="quantity" value="{{ old('quantity', $order->remaining()) }}" data-open="{{ $order->remaining() }}" required>
@@ -133,4 +133,5 @@
       paint();
     });
   </script>
+  @include('partials.fill-confirm')
 @endsection

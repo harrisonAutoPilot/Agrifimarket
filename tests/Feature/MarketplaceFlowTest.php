@@ -246,7 +246,14 @@ class MarketplaceFlowTest extends TestCase
             ->assertOk()
             ->assertSee('View details')
             ->assertSee('Tonnes you can deliver')
-            ->assertSee('stays open for another desk');
+            ->assertSee('stays open for another desk')
+            ->assertSee('Can you deliver this quantity?');
+
+        $this->actingAs($aggregator)->get(route('demands.accept', $order))
+            ->assertOk()
+            ->assertSee('Agree this trade')
+            ->assertSee('Can you deliver this quantity?')
+            ->assertSee('Yes, I can deliver this');
 
         $this->actingAs($buyer)->get(route('dashboard'))->assertDontSee('Still open');
 

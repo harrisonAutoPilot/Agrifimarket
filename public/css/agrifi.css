@@ -476,6 +476,14 @@ aside nav a.is-active, aside nav a:hover { background: rgba(255,255,255,0.08); c
 }
 .fill-card .queue-card-figure b { color: #1f7a45; }
 .fill-offer { margin-top: 1rem; }
+.fill-confirm { width: min(420px, calc(100vw - 2rem)); }
+.fill-confirm h2 { font-size: 1.55rem; }
+.fill-confirm-qty {
+  margin: 0.55rem 0 0.15rem; font-family: var(--serif); font-weight: 560;
+  font-size: 2.4rem; letter-spacing: -0.03em; line-height: 1; color: #1f7a45;
+}
+.fill-confirm .queue-sheet-actions { display: grid; }
+.fill-confirm .btn { width: 100%; }
 .queue-reject { font-weight: 580; }
 .queue-orders { background: #f8ece7; }
 .queue-orders .queue-mark { background: #8d3f2c; }

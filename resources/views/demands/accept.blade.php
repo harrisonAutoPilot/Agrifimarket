@@ -8,7 +8,7 @@
   @if ($order->description)
     <p>{{ $order->description }}</p>
   @endif
-  <form class="form-grid panel" method="POST" action="{{ route('demands.accept.store', $order) }}">
+  <form class="form-grid panel fill-commit" method="POST" action="{{ route('demands.accept.store', $order) }}" data-crop="{{ $order->commodity->name }}" data-open="{{ $order->remaining() }}">
     @csrf
     <label>Tonnes you can deliver<input type="number" step="0.01" min="0.1" max="{{ $order->remaining() }}" name="quantity" value="{{ old('quantity', $order->remaining()) }}" required></label>
     <label>Your price per kg<input type="number" step="0.01" name="price_per_kg" max="{{ $order->bookPrice() }}" value="{{ old('price_per_kg', $order->bookPrice()) }}" required></label>
@@ -39,4 +39,5 @@
     <label class="wide">Pickup address<input name="address" value="{{ old('address', auth()->user()->address) }}"></label>
     <div class="wide"><button class="btn">Agree this trade</button></div>
   </form>
+  @include('partials.fill-confirm')
 @endsection
